@@ -33,6 +33,22 @@ class TestBase64AlphabetFinder(unittest.TestCase):
         res = b64_alphabet_finder.find_basen_alphabets(contains, acceptable_lengths=[32])
         self.assertEqual(len(res), 1)
 
+    def test_find_crlf(self):
+        """An alphabet on its own line is found with Windows line endings."""
+        alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        res = b64_alphabet_finder.find_basen_alphabets(b"before\r\n" + alphabet + b"\r\nafter")
+        self.assertEqual(res, [b64_alphabet_finder.Alphabet(value=alphabet.decode(), offset=8, size=64)])
+
+    def test_find_once_per_offset(self):
+        """An alphabet is reported once per offset, even if several split characters find it."""
+        alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        res = b64_alphabet_finder.find_basen_alphabets(alphabet)
+        self.assertEqual([a.offset for a in res], [0])
+
+        # The same alphabet at another offset is still reported.
+        res = b64_alphabet_finder.find_basen_alphabets(b"\0" + alphabet + b"\0" + alphabet + b"\0")
+        self.assertEqual([a.offset for a in res], [1, 66])
+
 
 class TestBase64AlphabetFinderMain(unittest.TestCase):
     def setUp(self):
