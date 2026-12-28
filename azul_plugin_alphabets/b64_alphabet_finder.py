@@ -54,10 +54,11 @@ def find_basen_alphabets(buf: bytes, acceptable_lengths=(32, 64, 65, 85)) -> lis
                 idx = len(buf) if idx == -1 else idx
                 chunk: bytes = buf[start:idx]
                 if len(chunk) in acceptable_lengths:
-                    if is_basen_alphabet(chunk) and chunk not in res:
-                        alphabet = chunk.decode()
-                        res.append(Alphabet(value=alphabet, offset=start, size=len(alphabet)))
-            idx += 1
+                    if is_basen_alphabet(chunk):
+                        alphabet = Alphabet(value=chunk.decode(), offset=start, size=len(chunk))
+                        if alphabet not in res:
+                            res.append(alphabet)
+            idx += len(split_char)
     return res
 
 
